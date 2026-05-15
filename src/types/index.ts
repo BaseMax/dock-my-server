@@ -1,5 +1,5 @@
 export type ProjectType = "compose" | "dockerfile";
-export type SourceType = "zip" | "git" | "local";
+export type SourceType = "zip" | "git" | "local" | "template";
 
 export const PROJECT_STATUS = {
   /** All containers up and healthy. */
@@ -29,6 +29,7 @@ export interface Project {
   composeFile: string;
   dockerfilePath: string;
   status: ContainerStatus;
+  templateId?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -61,6 +62,8 @@ export interface CreateProjectInput {
   gitUrl?: string;
   composeFile?: string;
   dockerfilePath?: string;
+  templateId?: string;
+  variableValues?: Record<string, string>;
 }
 
 export interface ProjectDetail extends Omit<Project, "createdAt" | "updatedAt"> {
@@ -73,3 +76,69 @@ export interface ProjectDetail extends Omit<Project, "createdAt" | "updatedAt"> 
 export interface ApiError {
   error: string;
 }
+
+export interface TemplateVariable {
+  id: string;
+  templateId: string;
+  key: string;
+  description?: string | null;
+  defaultValue?: string | null;
+  required: boolean;
+  isEnvVar: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TemplateFile {
+  id: string;
+  templateId: string;
+  path: string;
+  content: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Template {
+  id: string;
+  name: string;
+  description?: string | null;
+  projectType: ProjectType;
+  files: TemplateFile[];
+  variables: TemplateVariable[];
+  createdAt: string;
+  updatedAt: string;
+  _count?: { projects: number };
+}
+
+export interface TemplateListItem {
+  id: string;
+  name: string;
+  description?: string | null;
+  projectType: ProjectType;
+  createdAt: string;
+  updatedAt: string;
+  _count: { projects: number; files: number; variables: number };
+}
+
+export interface UpsertTemplateInput {
+  name: string;
+  description?: string;
+  projectType: ProjectType;
+  files: Array<{ path: string; content: string }>;
+  variables: Array<{
+    key: string;
+    description?: string;
+    defaultValue?: string;
+    required?: boolean;
+    isEnvVar?: boolean;
+  }>;
+}
+
+export interface EnvVarItem {
+  id: string;
+  key: string;
+  masked: string; // "••••••••" – raw value is never sent to client
+  createdAt: string;
+  updatedAt: string;
+}
+

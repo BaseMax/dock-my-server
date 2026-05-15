@@ -112,7 +112,6 @@ export async function createProject(request: NextRequest): Promise<NextResponse>
       finalPath = getProjectDir(project.id);
       const zip = new AdmZip(zipBuffer);
       zip.extractAllTo(finalPath, true);
-      // Flatten single top-level directory
       const entries = fs.readdirSync(finalPath);
       if (entries.length === 1) {
         const sub = path.join(finalPath, entries[0]);

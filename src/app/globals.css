@@ -1,7 +1,35 @@
 @import "tailwindcss";
 
-/* ─── Design tokens (dark theme) ─────────────────────────────── */
+/* ─── Light theme (default) ───────────────────────────────────── */
 :root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #7c3aed;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #475569;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #ede9fe;
+  --accent-foreground: #4c1d95;
+  --destructive: #dc2626;
+  --destructive-foreground: #fef2f2;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #7c3aed;
+  --radius: 0.6rem;
+  --success: #059669;
+  --success-foreground: #ecfdf5;
+  --warning: #d97706;
+  --warning-foreground: #fffbeb;
+}
+
+/* ─── Dark theme ──────────────────────────────────────────────── */
+.dark {
   --background: #0d0d1a;
   --foreground: #f1f5f9;
   --card: #131325;
@@ -21,7 +49,6 @@
   --border: #2a2a42;
   --input: #2a2a42;
   --ring: #7c3aed;
-  --radius: 0.6rem;
   --success: #059669;
   --success-foreground: #ecfdf5;
   --warning: #d97706;
@@ -75,7 +102,7 @@ body {
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); }
 
-/* ─── Log viewer ANSI colours ──────────────────────────────────── */
+/* ─── Log viewer (always dark) ─────────────────────────────────── */
 .log-viewer {
   font-family: "Fira Code", "Cascadia Code", "JetBrains Mono", monospace;
   font-size: 0.8rem;
@@ -84,11 +111,4 @@ body {
   background: #060612;
   white-space: pre-wrap;
   word-break: break-all;
-}
-
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }

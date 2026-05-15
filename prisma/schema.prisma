@@ -15,16 +15,70 @@ model User {
 }
 
 model Project {
-  id             String   @id @default(cuid())
+  id             String          @id @default(cuid())
   name           String
   description    String?
   path           String
   gitUrl         String?
-  sourceType     String   @default("local") // "zip" | "git" | "local"
-  projectType    String   @default("compose") // "compose" | "dockerfile"
-  composeFile    String   @default("docker-compose.yml")
-  dockerfilePath String   @default("Dockerfile")
-  status         String   @default("unknown") // "running" | "stopped" | "partial" | "error" | "unknown"
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  sourceType     String          @default("local") // "zip" | "git" | "local" | "template"
+  projectType    String          @default("compose") // "compose" | "dockerfile"
+  composeFile    String          @default("docker-compose.yml")
+  dockerfilePath String          @default("Dockerfile")
+  status         String          @default("unknown")
+  templateId     String?
+  template       Template?       @relation(fields: [templateId], references: [id])
+  envVars        ProjectEnvVar[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model Template {
+  id          String             @id @default(cuid())
+  name        String
+  description String?
+  projectType String             @default("compose") // "compose" | "dockerfile"
+  files       TemplateFile[]
+  variables   TemplateVariable[]
+  projects    Project[]
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+}
+
+model TemplateFile {
+  id         String   @id @default(cuid())
+  templateId String
+  template   Template @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  path       String   // e.g. "docker-compose.yml", "nginx/nginx.conf"
+  content    String   // plain text with {{VAR_NAME}} placeholders
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([templateId, path])
+}
+
+model TemplateVariable {
+  id           String   @id @default(cuid())
+  templateId   String
+  template     Template @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  key          String   // e.g. "APP_PORT", "DB_NAME"
+  description  String?
+  defaultValue String?
+  required     Boolean  @default(false)
+  isEnvVar     Boolean  @default(true) // also store as ProjectEnvVar when creating project
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([templateId, key])
+}
+
+model ProjectEnvVar {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  key       String
+  value     String   // AES-256-GCM encrypted: iv.authTag.ciphertext (hex)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([projectId, key])
 }
