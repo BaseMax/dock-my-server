@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { modal } from "@/lib/modal";
 
 interface NavbarProps {
   username?: string;
@@ -16,6 +17,14 @@ export function Navbar({ username }: NavbarProps) {
   const pathname = usePathname();
 
   async function handleLogout() {
+    const ok = await modal.confirm({
+      title: "Log out?",
+      description: "You will be returned to the login page.",
+      confirmLabel: "Log out",
+      cancelLabel: "Stay",
+      variant: "warning",
+    });
+    if (!ok) return;
     await fetch("/api/auth/logout", { method: "POST" });
     toast.success("Logged out");
     router.push("/login");

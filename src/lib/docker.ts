@@ -40,7 +40,7 @@ function containerName(projectId: string) {
 }
 
 function composePath(project: ProjectRef) {
-  return path.join(project.path, project.composeFile);
+  return `${project.path.replace(/\\/g, "/")}/${project.composeFile}`;
 }
 
 export async function getComposeStatus(project: ProjectRef): Promise<ContainerStatus> {
@@ -66,7 +66,6 @@ export async function getComposeStatus(project: ProjectRef): Promise<ContainerSt
       if (state === "restarting") { restarting++; continue; }
       if (state === "dead") { errored++; continue; }
       if (state === "exited") {
-        // Extract exit code from Status string, e.g. "Exited (1) 3 minutes ago"
         const m = (c.Status || "").match(/Exited \((\d+)\)/i);
         if (m && parseInt(m[1]) !== 0) errored++;
       }
@@ -177,7 +176,7 @@ export async function startDockerfile(project: ProjectRef): Promise<void> {
     return;
   } catch { /* doesn't exist, build & run */ }
 
-  const dfPath = path.join(project.path, project.dockerfilePath);
+  const dfPath = `${project.path.replace(/\\/g, "/")}/${project.dockerfilePath}`;
   await execAsync(
     `docker build -t "${imageName}" -f "${dfPath}" "${project.path}"`,
     { timeout: 300_000 }

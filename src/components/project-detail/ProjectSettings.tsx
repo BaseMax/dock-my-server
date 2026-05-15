@@ -26,7 +26,6 @@ export function ProjectSettings({ project, onSaved, onDeleteClick }: ProjectSett
   const [projectType, setProjectType] = useState<string>(project.projectType);
   const [saving, setSaving] = useState(false);
 
-  // Sync if project identity changes (e.g. navigated to different project)
   useEffect(() => {
     setName(project.name);
     setDescription(project.description ?? "");

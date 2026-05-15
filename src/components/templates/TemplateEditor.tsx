@@ -51,7 +51,6 @@ export function TemplateEditor({ initial, loading, onSubmit }: TemplateEditorPro
     setState((s) => ({ ...s, [k]: v }));
   }
 
-  // ─── Files ──────────────────────────────────────────────────────────────────
   function addFile() {
     setState((s) => ({ ...s, files: [...s.files, { path: "new-file.txt", content: "" }] }));
     setActiveFile(state.files.length);
@@ -64,7 +63,6 @@ export function TemplateEditor({ initial, loading, onSubmit }: TemplateEditorPro
     setState((s) => ({ ...s, files: s.files.map((f, idx) => idx === i ? { ...f, [k]: v } : f) }));
   }
 
-  // ─── Variables ──────────────────────────────────────────────────────────────
   function addVar() {
     setState((s) => ({
       ...s,
@@ -95,7 +93,6 @@ export function TemplateEditor({ initial, loading, onSubmit }: TemplateEditorPro
     });
   }
 
-  // ─── Render ─────────────────────────────────────────────────────────────────
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Basic info */}

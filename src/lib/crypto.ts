@@ -10,7 +10,7 @@ import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from "crypt
 
 const ALGORITHM = "aes-256-gcm";
 const KEY_LEN = 32;
-const SALT = "dock-my-server-v1"; // fixed salt for key derivation – keep stable
+const SALT = "dock-my-server-v1";
 
 function getKey(): Buffer {
   const secret = process.env.ENCRYPTION_KEY;

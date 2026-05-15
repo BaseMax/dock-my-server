@@ -2,11 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getProjectStatus } from "@/lib/docker";
 import { cloneRepo } from "@/lib/git";
-import { getProjectDir, detectProjectType } from "@/lib/server-utils";
+import { getProjectDir, detectProjectType, validateDockerCompose, validateDockerfile } from "@/lib/server-utils";
 import { encrypt } from "@/lib/crypto";
 import AdmZip from "adm-zip";
 import { z } from "zod";
-import path from "path";
 import fs from "fs";
 
 export async function listProjects(): Promise<NextResponse> {
@@ -26,7 +25,6 @@ export async function listProjects(): Promise<NextResponse> {
   return NextResponse.json(result);
 }
 
-/** Substitute {{VAR}} placeholders in a string. */
 function renderTemplate(content: string, vars: Record<string, string>): string {
   return content.replace(/\{\{([A-Z0-9_]+)\}\}/g, (match, key: string) => vars[key] ?? match);
 }
@@ -148,27 +146,39 @@ export async function createProject(request: NextRequest): Promise<NextResponse>
         zip.extractAllTo(finalPath, true);
         const entries = fs.readdirSync(finalPath);
         if (entries.length === 1) {
-          const sub = path.join(finalPath, entries[0]);
+          const sub = `${finalPath}/${entries[0]}`;
           if (fs.statSync(sub).isDirectory()) {
             for (const e of fs.readdirSync(sub)) {
-              fs.renameSync(path.join(sub, e), path.join(finalPath, e));
+              fs.renameSync(`${sub}/${e}`, `${finalPath}/${e}`);
             }
             fs.rmdirSync(sub);
           }
         }
       } else if (fileName.endsWith(".yml") || fileName.endsWith(".yaml")) {
+        const yamlContent = uploadedFileBuffer.toString("utf8");
+        const validation = validateDockerCompose(yamlContent);
+        if (!validation.valid) {
+          await prisma.project.delete({ where: { id: project.id } });
+          return NextResponse.json({ error: validation.error }, { status: 422 });
+        }
         fs.mkdirSync(finalPath, { recursive: true });
         const targetName = "docker-compose.yml";
-        fs.writeFileSync(path.join(finalPath, targetName), uploadedFileBuffer);
+        fs.writeFileSync(`${finalPath}/${targetName}`, uploadedFileBuffer);
         finalProjectType = "compose";
         finalComposeFile = targetName;
       } else if (fileName.includes("dockerfile") || fileName === "dockerfile") {
+        const dfContent = uploadedFileBuffer.toString("utf8");
+        const validation = validateDockerfile(dfContent);
+        if (!validation.valid) {
+          await prisma.project.delete({ where: { id: project.id } });
+          return NextResponse.json({ error: validation.error }, { status: 422 });
+        }
         fs.mkdirSync(finalPath, { recursive: true });
-        fs.writeFileSync(path.join(finalPath, "Dockerfile"), uploadedFileBuffer);
+        fs.writeFileSync(`${finalPath}/Dockerfile`, uploadedFileBuffer);
         finalProjectType = "dockerfile";
       } else {
         fs.mkdirSync(finalPath, { recursive: true });
-        fs.writeFileSync(path.join(finalPath, uploadedFileName), uploadedFileBuffer);
+        fs.writeFileSync(`${finalPath}/${uploadedFileName}`, uploadedFileBuffer);
       }
     } else if (sourceType === "git" && gitUrl) {
       finalPath = getProjectDir(project.id);
@@ -178,7 +188,7 @@ export async function createProject(request: NextRequest): Promise<NextResponse>
         await prisma.project.delete({ where: { id: project.id } });
         return NextResponse.json({ error: "Local path does not exist" }, { status: 400 });
       }
-      finalPath = path.resolve(localPath);
+      finalPath = localPath.replace(/\\/g, "/");
     } else if (sourceType === "template" && template) {
       finalPath = getProjectDir(project.id);
       const resolvedVars: Record<string, string> = {};
@@ -187,8 +197,9 @@ export async function createProject(request: NextRequest): Promise<NextResponse>
       }
       for (const f of template.files) {
         const rendered = renderTemplate(f.content, resolvedVars);
-        const filePath = path.join(finalPath, f.path);
-        fs.mkdirSync(path.dirname(filePath), { recursive: true });
+        const filePath = `${finalPath}/${f.path.replace(/\\/g, "/")}`;
+        const dirPath = filePath.substring(0, filePath.lastIndexOf("/"));
+        fs.mkdirSync(dirPath, { recursive: true });
         fs.writeFileSync(filePath, rendered, "utf8");
       }
       const envVarEntries = template.variables.filter((v) => v.isEnvVar && resolvedVars[v.key]);

@@ -38,7 +38,6 @@ export function TemplateTab({ loading: externalLoading, onCreated }: TemplateTab
       const t = await templatesApi.get(id);
       setTemplateVars(t.variables);
       setTemplateType(t.projectType);
-      // Pre-fill defaults
       const defaults: Record<string, string> = {};
       for (const v of t.variables) {
         defaults[v.key] = v.defaultValue ?? "";
@@ -94,7 +93,13 @@ export function TemplateTab({ loading: externalLoading, onCreated }: TemplateTab
             <CardContent className="py-6 text-center text-sm text-muted-foreground">
               <LayoutTemplate className="h-8 w-8 mx-auto mb-2 text-muted-foreground/50" />
               No templates available.{" "}
-              <a href="/templates/new" className="text-primary hover:underline">Create one first.</a>
+              <button
+                type="button"
+                onClick={() => router.push("/templates/new")}
+                className="text-primary hover:underline underline-offset-2"
+              >
+                Create one first.
+              </button>
             </CardContent>
           </Card>
         ) : (
