@@ -49,6 +49,7 @@ export async function getSessionFromRequest(req: NextRequest): Promise<JwtPayloa
 }
 
 export function createAuthCookie(token: string) {
+  const days = 60 * 60 * 24;
   return {
     name: COOKIE_NAME,
     value: token,
@@ -56,7 +57,7 @@ export function createAuthCookie(token: string) {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax" as const,
     path: "/",
-    maxAge: 60 * 60 * 24 * 7, // 7 days
+    maxAge: days * 7,
   };
 }
 
