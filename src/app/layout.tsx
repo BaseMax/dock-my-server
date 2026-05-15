@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "sonner";
+import { ModalProvider } from "@/components/modal-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -19,6 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           themes={["light", "dark", "system"]}
         >
           {children}
+          <ModalProvider />
           <Toaster
             theme="system"
             position="bottom-right"

@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { projectsApi } from "@/services/projects";
 import { toast } from "sonner";
+import { modal } from "@/lib/modal";
 import type { Project, ContainerStatus } from "@/types";
 
 interface ProjectCardProps {
@@ -40,7 +41,13 @@ export function ProjectCard({ project, onRefresh }: ProjectCardProps) {
   }
 
   async function handleDelete() {
-    if (!confirm(`Delete project "${project.name}"? This cannot be undone.`)) return;
+    const ok = await modal.confirm({
+      title: `Delete "${project.name}"?`,
+      description: "This cannot be undone. All project files and data will be permanently removed.",
+      confirmLabel: "Delete Project",
+      variant: "destructive",
+    });
+    if (!ok) return;
     const tid = toast.loading(`Deleting ${project.name}…`);
     try {
       await projectsApi.delete(project.id);
