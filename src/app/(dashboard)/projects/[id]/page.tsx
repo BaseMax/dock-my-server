@@ -1,11 +1,12 @@
 "use client";
 import { use, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Activity, Terminal, Settings } from "lucide-react";
+import { Activity, Terminal, Settings, KeyRound } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProjectHeader } from "@/components/project-detail/ProjectHeader";
 import { ProjectOverview } from "@/components/project-detail/ProjectOverview";
 import { ProjectSettings } from "@/components/project-detail/ProjectSettings";
+import { EnvVarsPanel } from "@/components/project-detail/EnvVarsPanel";
 import { ContainerLogs } from "@/components/container-logs";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useProject } from "@/hooks/use-project";
@@ -65,6 +66,9 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
           <TabsTrigger value="logs" className="gap-1.5">
             <Terminal className="h-3.5 w-3.5" />Logs
           </TabsTrigger>
+          <TabsTrigger value="env" className="gap-1.5">
+            <KeyRound className="h-3.5 w-3.5" />Env Vars
+          </TabsTrigger>
           <TabsTrigger value="settings" className="gap-1.5">
             <Settings className="h-3.5 w-3.5" />Settings
           </TabsTrigger>
@@ -76,6 +80,10 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
 
         <TabsContent value="logs">
           <ContainerLogs projectId={id} />
+        </TabsContent>
+
+        <TabsContent value="env" className="space-y-4">
+          <EnvVarsPanel projectId={id} />
         </TabsContent>
 
         <TabsContent value="settings">

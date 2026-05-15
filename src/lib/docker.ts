@@ -4,6 +4,7 @@ import { promisify } from "util";
 import fs from "fs";
 import path from "path";
 import type { ContainerInfo, ContainerStats, ContainerStatus } from "@/types";
+import { getDecryptedEnvVars } from "@/lib/api-handlers/env-vars";
 
 const execAsync = promisify(exec);
 
@@ -85,7 +86,11 @@ export async function getComposeStatus(project: ProjectRef): Promise<ContainerSt
 
 export async function startCompose(project: ProjectRef): Promise<void> {
   const cPath = composePath(project);
-  await execAsync(`docker compose -f "${cPath}" up -d`, { cwd: project.path, timeout: 120_000 });
+  const envVars = await getDecryptedEnvVars(project.id).catch(() => ({}));
+  await execAsync(`docker compose -f "${cPath}" up -d`, {
+    cwd: project.path, timeout: 120_000,
+    env: { ...process.env, ...envVars },
+  });
 }
 
 export async function stopCompose(project: ProjectRef): Promise<void> {
@@ -95,14 +100,19 @@ export async function stopCompose(project: ProjectRef): Promise<void> {
 
 export async function restartCompose(project: ProjectRef): Promise<void> {
   const cPath = composePath(project);
-  await execAsync(`docker compose -f "${cPath}" restart`, { cwd: project.path, timeout: 60_000 });
+  const envVars = await getDecryptedEnvVars(project.id).catch(() => ({}));
+  await execAsync(`docker compose -f "${cPath}" restart`, {
+    cwd: project.path, timeout: 60_000,
+    env: { ...process.env, ...envVars },
+  });
 }
 
 export async function rebuildCompose(project: ProjectRef): Promise<void> {
   const cPath = composePath(project);
+  const envVars = await getDecryptedEnvVars(project.id).catch(() => ({}));
   await execAsync(
     `docker compose -f "${cPath}" up -d --build --force-recreate --pull always`,
-    { cwd: project.path, timeout: 300_000 }
+    { cwd: project.path, timeout: 300_000, env: { ...process.env, ...envVars } }
   );
 }
 

@@ -40,8 +40,11 @@ export function useCreateProject() {
     e.preventDefault();
     setDragOver(false);
     const file = e.dataTransfer.files[0];
-    if (file?.name.endsWith(".zip")) setSelectedFile(file);
-    else toast.error("Only .zip files are supported");
+    if (!file) return;
+    const name = file.name.toLowerCase();
+    const isAllowed = name.endsWith(".zip") || name.endsWith(".yml") || name.endsWith(".yaml") || name.includes("dockerfile");
+    if (isAllowed) setSelectedFile(file);
+    else toast.error("Supported: .zip, docker-compose.yml/.yaml, Dockerfile");
   }
 
   async function submit(sourceType: "zip" | "git" | "local") {

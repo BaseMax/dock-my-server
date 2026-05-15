@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
 import {
   Play, Square, RotateCw, Hammer, GitBranch, Archive, HardDrive,
-  MoreVertical, Trash2, Settings, ExternalLink
+  LayoutTemplate, MoreVertical, Trash2, Settings, ExternalLink
 } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,7 @@ interface ProjectCardProps {
   onRefresh?: () => void;
 }
 
-const sourceIcon = { zip: Archive, git: GitBranch, local: HardDrive };
+const sourceIcon = { zip: Archive, git: GitBranch, local: HardDrive, template: LayoutTemplate };
 
 export function ProjectCard({ project, onRefresh }: ProjectCardProps) {
   const router = useRouter();
@@ -51,7 +51,7 @@ export function ProjectCard({ project, onRefresh }: ProjectCardProps) {
     }
   }
 
-  const SourceIcon = sourceIcon[project.sourceType] ?? HardDrive;
+  const SourceIcon = (sourceIcon as Record<string, typeof HardDrive>)[project.sourceType] ?? HardDrive;
 
   return (
     <Card className="group relative flex flex-col hover:border-primary/40 transition-colors duration-200">
