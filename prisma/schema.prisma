@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Project {
+  id             String   @id @default(cuid())
+  name           String
+  description    String?
+  path           String
+  gitUrl         String?
+  sourceType     String   @default("local") // "zip" | "git" | "local"
+  projectType    String   @default("compose") // "compose" | "dockerfile"
+  composeFile    String   @default("docker-compose.yml")
+  dockerfilePath String   @default("Dockerfile")
+  status         String   @default("unknown") // "running" | "stopped" | "partial" | "error" | "unknown"
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
