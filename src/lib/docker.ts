@@ -7,15 +7,24 @@ import type { ContainerInfo, ContainerStats, ContainerStatus } from "@/types";
 
 const execAsync = promisify(exec);
 
-export const docker = new Dockerode(
-  process.env.DOCKER_HOST
-    ? {
-        host: process.env.DOCKER_HOST,
-        port: parseInt(process.env.DOCKER_PORT || "2376"),
-        protocol: (process.env.DOCKER_PROTOCOL as "http" | "https") || "http",
-      }
-    : { socketPath: process.env.DOCKER_SOCKET_PATH || "/var/run/docker.sock" }
-);
+function resolveDockerOptions(): Dockerode.DockerOptions {
+  if (process.env.DOCKER_HOST) {
+    return {
+      host: process.env.DOCKER_HOST,
+      port: parseInt(process.env.DOCKER_PORT || "2376"),
+      protocol: (process.env.DOCKER_PROTOCOL as "http" | "https") || "http",
+    };
+  }
+  if (process.env.DOCKER_SOCKET_PATH) {
+    return { socketPath: process.env.DOCKER_SOCKET_PATH };
+  }
+  if (process.platform === "win32") {
+    return { socketPath: "//./pipe/docker_engine" };
+  }
+  return { socketPath: "/var/run/docker.sock" };
+}
+
+export const docker = new Dockerode(resolveDockerOptions());
 
 interface ProjectRef {
   id: string;
@@ -46,12 +55,29 @@ export async function getComposeStatus(project: ProjectRef): Promise<ContainerSt
       .trim()
       .split("\n")
       .map((l) => { try { return JSON.parse(l); } catch { return null; } })
-      .filter(Boolean);
+      .filter(Boolean) as Array<Record<string, string>>;
     if (!containers.length) return "stopped";
-    const running = containers.filter((c: Record<string, string>) => c.State === "running").length;
-    if (running === containers.length) return "running";
-    if (running === 0) return "stopped";
-    return "partial";
+
+    let running = 0, errored = 0, restarting = 0;
+    for (const c of containers) {
+      const state = (c.State || "").toLowerCase();
+      if (state === "running") { running++; continue; }
+      if (state === "restarting") { restarting++; continue; }
+      if (state === "dead") { errored++; continue; }
+      if (state === "exited") {
+        // Extract exit code from Status string, e.g. "Exited (1) 3 minutes ago"
+        const m = (c.Status || "").match(/Exited \((\d+)\)/i);
+        if (m && parseInt(m[1]) !== 0) errored++;
+      }
+    }
+
+    const total = containers.length;
+    if (restarting > 0) return "building";
+    if (running === total) return "running";
+    if (errored > 0 && running === 0) return "error";
+    if (running > 0) return "partial"; // some running, some not
+    if (errored > 0) return "error";   // all errored
+    return "stopped";
   } catch {
     return "error";
   }
@@ -116,7 +142,12 @@ export async function getDockerfileStatus(project: ProjectRef): Promise<Containe
   try {
     const container = docker.getContainer(containerName(project.id));
     const info = await container.inspect();
-    return info.State.Running ? "running" : "stopped";
+    const s = info.State;
+    if (s.Running) return "running";
+    if (s.Restarting) return "building";
+    if (s.Dead || s.OOMKilled) return "error";
+    if (s.ExitCode !== 0) return "error";
+    return "stopped";
   } catch {
     return "stopped";
   }

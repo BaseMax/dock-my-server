@@ -13,6 +13,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuSeparator, DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
+import { projectsApi } from "@/services/projects";
 import { toast } from "sonner";
 import type { Project, ContainerStatus } from "@/types";
 
@@ -27,18 +28,10 @@ export function ProjectCard({ project, onRefresh }: ProjectCardProps) {
   const router = useRouter();
   const isRunning = project.status === "running";
 
-  async function runAction(action: string) {
+  async function runAction(action: "start" | "stop" | "restart" | "rebuild" | "pull") {
     const tid = toast.loading(`${action.charAt(0).toUpperCase() + action.slice(1)}ing ${project.name}…`);
     try {
-      const res = await fetch(`/api/projects/${project.id}/action`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action }),
-      });
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error ?? "Action failed");
-      }
+      await projectsApi.action(project.id, action);
       toast.success(`${project.name} ${action}ed successfully`, { id: tid });
       onRefresh?.();
     } catch (err) {
@@ -50,8 +43,7 @@ export function ProjectCard({ project, onRefresh }: ProjectCardProps) {
     if (!confirm(`Delete project "${project.name}"? This cannot be undone.`)) return;
     const tid = toast.loading(`Deleting ${project.name}…`);
     try {
-      const res = await fetch(`/api/projects/${project.id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Delete failed");
+      await projectsApi.delete(project.id);
       toast.success(`${project.name} deleted`, { id: tid });
       onRefresh?.();
     } catch {
