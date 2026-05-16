@@ -9,16 +9,16 @@ A self-hosted Docker management dashboard built with Next.js. Deploy and manage 
 
 ## Features
 
-- **Project management** — Create, view, start, stop, restart, and rebuild Docker projects from a clean dashboard
-- **Multiple source types** — Import projects from a Git repository, a local path, a ZIP/Dockerfile/Compose file upload, or a saved template
-- **Docker Compose & Dockerfile** — Supports both `docker compose` multi-container projects and single-container Dockerfile projects
-- **Real-time logs** — Stream live container logs in the browser via Server-Sent Events
-- **Container stats** — Monitor CPU usage, memory consumption, and network I/O per container
-- **Environment variables** — Per-project encrypted env var management; vars are injected at runtime
-- **Templates** — Create reusable project templates with `{{VARIABLE}}` placeholders and typed variable definitions
-- **File validation** — Uploaded YAML files are parsed and validated for docker-compose structure; Dockerfiles are checked for valid instructions before being accepted
-- **Authentication** — JWT-based session with bcrypt password hashing; first-run setup wizard
-- **Dark / light theme** — System-aware theme toggle
+- **Project management** - Create, view, start, stop, restart, and rebuild Docker projects from a clean dashboard
+- **Multiple source types** - Import projects from a Git repository, a local path, a ZIP/Dockerfile/Compose file upload, or a saved template
+- **Docker Compose & Dockerfile** - Supports both `docker compose` multi-container projects and single-container Dockerfile projects
+- **Real-time logs** - Stream live container logs in the browser via Server-Sent Events
+- **Container stats** - Monitor CPU usage, memory consumption, and network I/O per container
+- **Environment variables** - Per-project encrypted env var management; vars are injected at runtime
+- **Templates** - Create reusable project templates with `{{VARIABLE}}` placeholders and typed variable definitions
+- **File validation** - Uploaded YAML files are parsed and validated for docker-compose structure; Dockerfiles are checked for valid instructions before being accepted
+- **Authentication** - JWT-based session with bcrypt password hashing; first-run setup wizard
+- **Dark / light theme** - System-aware theme toggle
 
 ## Tech Stack
 
@@ -120,9 +120,9 @@ docker run -d \
 |---|---|---|
 | `DATABASE_URL` | `file:./data/db.sqlite` | Prisma SQLite connection string |
 | `PROJECTS_DIR` | `<cwd>/data/projects` | Directory for project files |
-| `JWT_SECRET` | — | **Required.** Secret for signing JWT tokens |
+| `JWT_SECRET` | - | **Required.** Secret for signing JWT tokens |
 | `DOCKER_SOCKET_PATH` | `/var/run/docker.sock` | Unix socket path |
-| `DOCKER_HOST` | — | Docker TCP host (overrides socket) |
+| `DOCKER_HOST` | - | Docker TCP host (overrides socket) |
 | `DOCKER_PORT` | `2376` | Docker TCP port |
 | `DOCKER_PROTOCOL` | `http` | `http` or `https` |
 
@@ -176,4 +176,6 @@ npm run db:studio    # Open Prisma Studio
 
 ## License
 
-MIT License — Copyright © 2026 [Seyyed Ali Mohammadiyeh (Max Base)](https://github.com/BaseMax)
+MIT License
+
+Copyright © 2026 [Seyyed Ali Mohammadiyeh (Max Base)](https://github.com/BaseMax)
