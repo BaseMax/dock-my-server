@@ -1,6 +1,6 @@
 # Dock My Server
 
-A self-hosted Docker management dashboard built with Next.js. Deploy and manage Docker Compose and Dockerfile projects directly from your browser — no CLI required.
+A self-hosted Docker management dashboard built with Next.js. Deploy and manage Docker Compose and Dockerfile projects directly from your browser, no CLI required.
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)
